@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"sort"
 	"strings"
@@ -101,13 +102,44 @@ func TestAccRoleClientSettings(t *testing.T) {
 			resource.TestCheckResourceAttr(address, "id", "7"),
 			resource.TestCheckResourceAttr(address, "enabled", "true"),
 			resource.TestCheckResourceAttr(address, "match_domains.#", "2"),
-			resource.TestCheckResourceAttr(address, "match_domains.1", "*.int.example.com"),
+			resource.TestCheckTypeSetElemAttr(address, "match_domains.*", "*.int.example.com"),
 			resource.TestCheckNoResourceAttr(address, "mtu"),
 		},
 		UpdateChecks: []resource.TestCheckFunc{
 			resource.TestCheckResourceAttr(address, "secondary_dns", "fd00::53"),
 			resource.TestCheckResourceAttr(address, "mtu", "1380"),
 			resource.TestCheckNoResourceAttr(address, "match_domains.#"),
+		},
+	})
+}
+
+// Settings written outside Terraform are adopted by import without a diff,
+// whatever order (and duplicates) the server stored matchDomains in.
+func TestAccRoleClientSettingsImportExisting(t *testing.T) {
+	f := &roleClientSettingsFixture{rows: map[string]Object{"4": {
+		"enabled": true, "overrideDns": true, "tunnelDns": true, "primaryDns": "10.0.0.53", "secondaryDns": "10.0.0.54",
+		"mtu": nil, "exitNodeTakesPrecedence": nil, "exitNodeSiteResourceId": nil, "exitNodeLocked": false, "preferLocalRoutes": nil,
+		"matchDomains": []any{"*.int.example.com", "corp.example.com", "*.int.example.com"},
+	}}}
+	server := testHTTPServer(t, f.handler(t))
+	config := fmt.Sprintf(`provider "pangolin" {
+  endpoint = %q
+  api_key  = "lifecycle-fixture-key"
+}
+resource "pangolin_role_client_settings" "test" {
+  role_id       = "4"
+  override_dns  = true
+  tunnel_dns    = true
+  primary_dns   = "10.0.0.53"
+  secondary_dns = "10.0.0.54"
+  match_domains = ["corp.example.com", "*.int.example.com"]
+}
+`, server.URL+"/v1")
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testProtoV6ProviderFactories(),
+		Steps: []resource.TestStep{
+			{Config: config, ResourceName: "pangolin_role_client_settings.test", ImportState: true, ImportStateId: "4", ImportStatePersist: true},
+			{Config: config, PlanOnly: true, ExpectNonEmptyPlan: false},
 		},
 	})
 }

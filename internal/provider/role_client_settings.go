@@ -21,7 +21,7 @@ func roleClientSettingsDefinitions() []Definition {
 func roleClientSettingsDefinition() Definition {
 	minMTU, maxMTU := float64(576), float64(65535)
 	matchDomains := StringSet("matchDomains")
-	matchDomains.Kind, matchDomains.Default = "list", nil
+	matchDomains.Default = nil
 
 	d := Definition{
 		Name:         "role_client_settings",
@@ -53,7 +53,7 @@ func roleClientSettingsDefinition() Definition {
 		"tunnel_dns":                 "Whether DNS queries are sent through the tunnel.",
 		"primary_dns":                "Primary DNS server, an IPv4 or IPv6 address.",
 		"secondary_dns":              "Secondary DNS server, an IPv4 or IPv6 address.",
-		"match_domains":              "Split DNS: only names matching these domains use the configured DNS servers. 1 to 256 entries of 1 to 255 characters; omit the attribute instead of setting an empty list.",
+		"match_domains":              "Split DNS: only names matching these domain patterns use the configured DNS servers. 1 to 256 entries of 1 to 255 characters; omit the attribute instead of setting an empty set. Order is not significant.",
 		"mtu":                        "Tunnel MTU, 576 to 65535.",
 		"exit_node_site_resource_id": "Gateway private resource in the role's organization that clients use as exit node.",
 		"exit_node_locked":           "Whether users are prevented from changing the exit node. Requires exit_node_site_resource_id.",
@@ -123,6 +123,18 @@ func roleClientSettingsDefinition() Definition {
 	}
 	d.EnrichRead = func(_ context.Context, _ *client.Client, v Values, o Object) error {
 		o["roleId"] = Text(v["role_id"])
+		// The server stores matchDomains as sent, duplicates included; a
+		// Terraform set cannot hold duplicates.
+		if domains, ok := o["matchDomains"].([]any); ok {
+			seen, unique := map[string]bool{}, []any{}
+			for _, domain := range domains {
+				if !seen[Text(domain)] {
+					seen[Text(domain)] = true
+					unique = append(unique, domain)
+				}
+			}
+			o["matchDomains"] = unique
+		}
 		return nil
 	}
 	d.ImportFunc = func(id string) (Values, error) {

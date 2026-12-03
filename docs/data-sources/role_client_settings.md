@@ -25,7 +25,7 @@ data "pangolin_role_client_settings" "example" {
 | `exit_node_site_resource_id` | String (numeric API ID) | Read-only | Gateway private resource in the role's organization that clients use as exit node. |
 | `exit_node_takes_precedence` | Bool | Read-only | Whether the exit node takes precedence over other routes. |
 | `id` | String | Read-only |  |
-| `match_domains` | List of String | Read-only | Split DNS: only names matching these domains use the configured DNS servers. 1 to 256 entries of 1 to 255 characters; omit the attribute instead of setting an empty list. |
+| `match_domains` | Set of String | Read-only | Split DNS: only names matching these domain patterns use the configured DNS servers. 1 to 256 entries of 1 to 255 characters; omit the attribute instead of setting an empty set. Order is not significant. |
 | `mtu` | Int | Read-only | Tunnel MTU, 576 to 65535. |
 | `override_dns` | Bool | Read-only | Whether clients use primary_dns and secondary_dns instead of their system resolvers. |
 | `prefer_local_routes` | Bool | Read-only | Whether local network routes are preferred over tunnel routes. |
