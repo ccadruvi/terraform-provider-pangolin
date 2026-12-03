@@ -243,6 +243,10 @@ func resourceExample(d Definition) string {
 		values["amount"] = 1000000
 	case "virtual_api_key":
 		values["all_resources"] = true
+	case "role_client_settings":
+		values["override_dns"] = true
+		values["primary_dns"] = "10.0.0.53"
+		values["match_domains"] = []any{"corp.example.com"}
 	}
 	var b strings.Builder
 	fmt.Fprintf(&b, "resource \"pangolin_%s\" \"example\" {\n", d.Name)
@@ -313,6 +317,7 @@ func coverageDocument() ([]byte, error) {
 	}
 	fmt.Fprintf(&b, "\nTotal: **%d operations** in the supplied OpenAPI document.\n", count)
 	b.WriteString("\n## Fixed-source routes omitted from `openapi.yaml`\n\nThe pinned Pangolin source registers the following Bearer Integration routes even though they are absent from the supplied OpenAPI document. The domain lifecycle routes are implemented by `pangolin_domain`; the resource-name route is exposed as `pangolin_resource_names`. The restart endpoint remains an imperative operation and is intentionally not modeled as Terraform state.\n\n| Method | Path | Provider disposition |\n|---|---|---|\n| PUT | `/org/{orgId}/domain` | Mapped: `pangolin_domain` create |\n| DELETE | `/org/{orgId}/domain/{domainId}` | Mapped: `pangolin_domain` destroy |\n| POST | `/org/{orgId}/domain/{domainId}/restart` | Excluded: imperative restart |\n| GET | `/org/{orgId}/resource-names` | Mapped: `pangolin_resource_names` |\n| GET | `/org/{orgId}/public-resource-names` | Alias of `resource-names` |\n\nThe domain update `POST` and deprecated `PATCH` routes are present in the OpenAPI document and are mapped to `pangolin_domain`; their runtime request body is supplied by the fixed server source.\n")
+	b.WriteString("\n## Routes newer than the 1.24.0 baseline\n\nThese Bearer Integration routes were added after the pinned 1.24.0 source and require the stated server version.\n\n| Method | Path | Since | Provider disposition |\n|---|---|---|---|\n| GET | `/role/{roleId}/client-settings` | 1.27.0 | Mapped: `pangolin_role_client_settings` read and data source |\n| POST | `/role/{roleId}/client-settings` | 1.27.0 | Mapped: `pangolin_role_client_settings` create, update and destroy (disables the settings) |\n")
 	if count != 312 {
 		return nil, fmt.Errorf("OpenAPI operation count changed: %d; review coverage before regenerating", count)
 	}

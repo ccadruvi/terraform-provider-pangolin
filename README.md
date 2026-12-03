@@ -50,7 +50,7 @@ The `v0.1.1` provider is published at [registry.terraform.io/chang196700/pangoli
 
 ## Coverage
 
-The provider exposes **25 managed resource types**, including `pangolin_domain`, plus single-object data sources, paginated list data sources, and additional domain, DNS, resource-name, certificate, Blueprint, invitation, device and AI catalog queries. HCL attributes are typed and use snake_case. IDs are strings; numeric API IDs are converted at the request boundary.
+The provider exposes **26 managed resource types**, including `pangolin_domain` and `pangolin_role_client_settings` (Pangolin 1.27.0+), plus single-object data sources, paginated list data sources, and additional domain, DNS, resource-name, certificate, Blueprint, invitation, device and AI catalog queries. HCL attributes are typed and use snake_case. IDs are strings; numeric API IDs are converted at the request boundary.
 
 The supplied `openapi.yaml` remains unchanged. [The inventory](docs/api-coverage.md) classifies all **312 operations**, including aliases and intentionally excluded workflows. API descriptions omit most response schemas, so adapters and fixtures also use the pinned upstream implementation. Upstream source is a development reference in ignored `.cache/`, not distributed with this provider.
 
