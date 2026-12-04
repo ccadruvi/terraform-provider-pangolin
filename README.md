@@ -6,7 +6,7 @@ Provider address: **`chang196700/pangolin`**. API baseline: **Pangolin 1.24.0**,
 
 [中文说明](README.zh-CN.md) · [Provider configuration](docs/index.md) · [Resources](docs/resources) · [Data sources](docs/data-sources) · [API coverage](docs/api-coverage.md) · [Compatibility](docs/compatibility.md) · [Permissions](docs/permissions.md) · [Release procedure](docs/releasing.md)
 
-**Pangolin 1.24.0 has documented API limitations.** Some operations declared in its OpenAPI are not mounted on the Integration API, and some mounted handlers require session-only context. All 24 resource schemas are included, but not every lifecycle is usable on an unmodified 1.24.0 server. Read the [compatibility table](docs/compatibility.md) before adopting a resource. Mock tests verify the adapters; they do not prove availability of missing upstream routes.
+**Pangolin 1.24.0 has documented API limitations.** Some operations declared in its OpenAPI are not mounted on the Integration API, and some mounted handlers require session-only context. All 26 resource schemas are included, but not every lifecycle is usable on an unmodified 1.24.0 server. Read the [compatibility table](docs/compatibility.md) before adopting a resource. Mock tests verify the adapters; they do not prove availability of missing upstream routes.
 
 ## Quick start
 

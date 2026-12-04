@@ -1,12 +1,12 @@
 ---
 page_title: "pangolin_role_client_settings Resource - pangolin"
 description: |-
-  Manages the client settings (DNS, split DNS, MTU, exit node) that Pangolin pushes to the clients of a role's members. Settings are never merged across roles: a user or machine client with several enabled roles gets only the enabled role with the lowest role ID. Requires Pangolin 1.27.0 or later with a valid license and the client settings feature. Destroying the resource disables the settings and clears every value. Import as role_id.
+  Manages the client settings (DNS, split DNS, MTU, exit node) that Pangolin pushes to the clients of a role's members. Settings are never merged across roles: a user or machine client with several enabled roles gets only the enabled role with the lowest role ID. Requires Pangolin 1.27.0 or later with a valid license and the client settings feature. Creating the resource replaces settings that already exist for the role; import to adopt them instead. Destroying the resource disables the settings and clears every value. Import as role_id.
 ---
 
 # pangolin_role_client_settings (Resource)
 
-Manages the client settings (DNS, split DNS, MTU, exit node) that Pangolin pushes to the clients of a role's members. Settings are never merged across roles: a user or machine client with several enabled roles gets only the enabled role with the lowest role ID. Requires Pangolin 1.27.0 or later with a valid license and the client settings feature. Destroying the resource disables the settings and clears every value. Import as role_id.
+Manages the client settings (DNS, split DNS, MTU, exit node) that Pangolin pushes to the clients of a role's members. Settings are never merged across roles: a user or machine client with several enabled roles gets only the enabled role with the lowest role ID. Requires Pangolin 1.27.0 or later with a valid license and the client settings feature. Creating the resource replaces settings that already exist for the role; import to adopt them instead. Destroying the resource disables the settings and clears every value. Import as role_id.
 
 ## Example Usage
 
@@ -47,4 +47,4 @@ Import identity: `role_id`. Import recovers readable metadata; one-time secrets 
 
 ## API compatibility and permissions
 
-Contract checked against Pangolin 1.24.0 (`a235635d9e5a6431ea426431e3e862e965928cd3`). See [known route limitations](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/compatibility.md) and [required API-key actions](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/permissions.md). Automated acceptance tests use an HTTP fixture server, not a live Pangolin deployment. Edition-specific operations require the corresponding server capabilities.
+Not part of the Pangolin 1.24.0 baseline; contract checked against Pangolin 1.27.2 (`1a4296fc2b3681a168f2f96a5774ada2c220951f`). See [known route limitations](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/compatibility.md) and [required API-key actions](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/permissions.md). Automated acceptance tests use an HTTP fixture server, not a live Pangolin deployment. Edition-specific operations require the corresponding server capabilities.

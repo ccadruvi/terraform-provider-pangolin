@@ -21,10 +21,12 @@ var roleClientSettingsKeys = []string{"enabled", "exitNodeLocked", "exitNodeSite
 
 // roleClientSettingsFixture mirrors the 1.27 handlers: GET returns defaults
 // when no row exists, POST upserts, exitNodeLocked is stored as false without
-// an exit node, and an empty matchDomains list is stored as null.
+// an exit node, and an empty matchDomains list is stored as null. A role
+// listed in gone answers 404, as verifyApiKeyRoleAccess does for a missing role.
 type roleClientSettingsFixture struct {
 	mu   sync.Mutex
 	rows map[string]Object
+	gone map[string]bool
 	last Object
 }
 
@@ -33,7 +35,7 @@ func (f *roleClientSettingsFixture) handler(t *testing.T) http.HandlerFunc {
 		f.mu.Lock()
 		defer f.mu.Unlock()
 		roleID := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/v1/role/"), "/client-settings")
-		if roleID == r.URL.Path || !strings.HasSuffix(r.URL.Path, "/client-settings") {
+		if roleID == r.URL.Path || !strings.HasSuffix(r.URL.Path, "/client-settings") || f.gone[roleID] {
 			http.NotFound(w, r)
 			return
 		}
@@ -140,6 +142,40 @@ resource "pangolin_role_client_settings" "test" {
 		Steps: []resource.TestStep{
 			{Config: config, ResourceName: "pangolin_role_client_settings.test", ImportState: true, ImportStateId: "4", ImportStatePersist: true},
 			{Config: config, PlanOnly: true, ExpectNonEmptyPlan: false},
+		},
+	})
+}
+
+// The exit node ID round-trips between the numeric API value and the string
+// attribute, the data source reads the same object, and a role deleted outside
+// Terraform drops the resource from state instead of failing the refresh.
+func TestAccRoleClientSettingsExitNodeAndMissingRole(t *testing.T) {
+	f := &roleClientSettingsFixture{rows: map[string]Object{}, gone: map[string]bool{}}
+	server := testHTTPServer(t, f.handler(t))
+	managed := fmt.Sprintf(`provider "pangolin" {
+  endpoint = %q
+  api_key  = "lifecycle-fixture-key"
+}
+resource "pangolin_role_client_settings" "test" {
+  role_id                    = "9"
+  exit_node_site_resource_id = "3"
+  exit_node_locked           = true
+}
+`, server.URL+"/v1")
+	withData := managed + `data "pangolin_role_client_settings" "test" {
+  role_id = pangolin_role_client_settings.test.role_id
+}
+`
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testProtoV6ProviderFactories(),
+		Steps: []resource.TestStep{
+			{Config: withData, Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr("pangolin_role_client_settings.test", "exit_node_site_resource_id", "3"),
+				resource.TestCheckResourceAttr("pangolin_role_client_settings.test", "exit_node_locked", "true"),
+				resource.TestCheckResourceAttr("data.pangolin_role_client_settings.test", "exit_node_site_resource_id", "3"),
+				resource.TestCheckResourceAttr("data.pangolin_role_client_settings.test", "enabled", "true"),
+			)},
+			{PreConfig: func() { f.mu.Lock(); defer f.mu.Unlock(); f.gone["9"] = true }, Config: managed, PlanOnly: true, ExpectNonEmptyPlan: true},
 		},
 	})
 }

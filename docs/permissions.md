@@ -20,7 +20,7 @@ Names below omit the `pangolin_` prefix. `—` means no separate operation; repl
 | `public_resource_policy` | `createResourcePolicy` | `getResourcePolicy` | `listResourcePolicies` | `updateResourcePolicy` | `deleteResourcePolicy` |
 | `domain` | `createOrgDomain` | `getDomain` | `listOrgDomains` | `updateOrgDomain` (wildcard settings) | `deleteOrgDomain` |
 | `role` | `createRole` | `getRole` + `listRoles` | `listRoles` | `updateRole` | `deleteRole` + `getRole` |
-| `role_client_settings` | `updateRoleClientSettings` | `getRoleClientSettings` | — | `updateRoleClientSettings` | `updateRoleClientSettings` |
+| `role_client_settings` (1.27.0+) | `updateRoleClientSettings` | `getRoleClientSettings` | — | `updateRoleClientSettings` | `updateRoleClientSettings` |
 | `organization_user` | `createOrgUser` + `getOrgUser` + `listUsers` | `listUsers` + `getOrgUser` | `listUsers` | `updateOrgUser` + role actions below | `removeUser` |
 | `client` | `createClient` | `getClient` | `listClients` | `updateClient` + state actions below | `deleteClient` |
 | `user_client` | **Unavailable** | `getClient` | — | `updateClient` + state actions below | **Unavailable**: shared handler rejects user-associated clients |
@@ -72,7 +72,7 @@ Source anchors: [policy access-control checks](https://github.com/fosrl/pangolin
 | `domains` | `listOrgDomains` |
 | `domain_dns_records` | `getDNSRecords` |
 | `resource_names` | `listResources` |
-| `role_client_settings` | `getRoleClientSettings` |
+| `role_client_settings` (1.27.0+) | `getRoleClientSettings` |
 | `blueprint` | `getBlueprint` |
 | `blueprints` | `listBlueprints` |
 | `invitations` | `listInvitations` |

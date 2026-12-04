@@ -26,7 +26,7 @@ func roleClientSettingsDefinition() Definition {
 
 	d := Definition{
 		Name:         "role_client_settings",
-		Description:  "Manages the client settings (DNS, split DNS, MTU, exit node) that Pangolin pushes to the clients of a role's members. Settings are never merged across roles: a user or machine client with several enabled roles gets only the enabled role with the lowest role ID. Requires Pangolin 1.27.0 or later with a valid license and the client settings feature. Destroying the resource disables the settings and clears every value. Import as role_id.",
+		Description:  "Manages the client settings (DNS, split DNS, MTU, exit node) that Pangolin pushes to the clients of a role's members. Settings are never merged across roles: a user or machine client with several enabled roles gets only the enabled role with the lowest role ID. Requires Pangolin 1.27.0 or later with a valid license and the client settings feature. Creating the resource replaces settings that already exist for the role; import to adopt them instead. Destroying the resource disables the settings and clears every value. Import as role_id.",
 		IDField:      "roleId",
 		ImportFields: []string{"role_id"},
 		Read:         Endpoint{Method: "GET", Path: "/role/{role_id}/client-settings"},
@@ -100,16 +100,11 @@ func roleClientSettingsDefinition() Definition {
 	}
 
 	write := func(ctx context.Context, c *client.Client, v Values) (Object, error) {
-		body := Object{}
-		for k, f := range d.Fields {
-			if f.Preserve || f.Computed {
-				continue
-			}
-			value, err := wireValue(f, v[k])
-			if err != nil {
-				return nil, fmt.Errorf("%s: %w", k, err)
-			}
-			body[f.API] = value
+		// An update body carries null for every unset nullable field, which
+		// is the complete object the strict POST requires.
+		body, err := Body(d, v, false)
+		if err != nil {
+			return nil, err
 		}
 		o, err := Call(ctx, c, d.Update, v, body)
 		if o != nil {
@@ -118,10 +113,6 @@ func roleClientSettingsDefinition() Definition {
 		return o, err
 	}
 	d.CreateFunc = write
-	d.UpdateFunc = func(ctx context.Context, c *client.Client, plan, _ Values) error {
-		_, err := write(ctx, c, plan)
-		return err
-	}
 	d.DeleteFunc = func(ctx context.Context, c *client.Client, v Values) error {
 		_, err := write(ctx, c, Values{"role_id": v["role_id"], "enabled": false, "exit_node_locked": false})
 		return err

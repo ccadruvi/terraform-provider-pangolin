@@ -32,7 +32,11 @@ func WriteDocumentation(root string, check bool) error {
 		if d.Name == "resource_target" {
 			b.WriteString("\nAI targets use `ai/provider_id/target_id`; public targets use `public/resource_id/target_id`.\n")
 		}
-		b.WriteString("\n## API compatibility and permissions\n\nContract checked against Pangolin 1.24.0 (`a235635d9e5a6431ea426431e3e862e965928cd3`). See [known route limitations](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/compatibility.md) and [required API-key actions](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/permissions.md). Automated acceptance tests use an HTTP fixture server, not a live Pangolin deployment. Edition-specific operations require the corresponding server capabilities.\n")
+		contract := "Contract checked against Pangolin 1.24.0 (`a235635d9e5a6431ea426431e3e862e965928cd3`)."
+		if d.Name == "role_client_settings" {
+			contract = "Not part of the Pangolin 1.24.0 baseline; contract checked against Pangolin 1.27.2 (`1a4296fc2b3681a168f2f96a5774ada2c220951f`)."
+		}
+		b.WriteString("\n## API compatibility and permissions\n\n" + contract + " See [known route limitations](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/compatibility.md) and [required API-key actions](https://github.com/chang196700/terraform-provider-pangolin/blob/main/docs/permissions.md). Automated acceptance tests use an HTTP fixture server, not a live Pangolin deployment. Edition-specific operations require the corresponding server capabilities.\n")
 		files["docs/resources/"+d.Name+".md"] = []byte(b.String())
 		files["examples/resources/pangolin_"+d.Name+"/resource.tf"] = []byte(example + "\n")
 		files["examples/resources/pangolin_"+d.Name+"/import.sh"] = []byte("terraform import pangolin_" + d.Name + ".example '" + importExample(d) + "'\n")

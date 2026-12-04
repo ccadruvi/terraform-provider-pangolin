@@ -38,7 +38,7 @@ Changing the endpoint from `/v1` to `/api/v1` does not solve these gaps. The [da
 
 ## Routes newer than the 1.24.0 baseline
 
-`pangolin_role_client_settings` uses `GET` and `POST /role/{roleId}/client-settings`, added in Pangolin 1.27.0. The routes require a valid license and the client settings feature; on an older or unlicensed server every operation of this resource fails. The `POST` route is an upsert whose strict body requires every field, so the provider always sends the complete object. There is no `DELETE` route: destroy sends `enabled = false` with every other value cleared. See the [Integration router](https://github.com/fosrl/pangolin/blob/1.27.2/server/private/routers/integration.ts) and [handlers](https://github.com/fosrl/pangolin/tree/1.27.2/server/private/routers/roleClientSettings).
+`pangolin_role_client_settings` uses `GET` and `POST /role/{roleId}/client-settings`, added in Pangolin 1.27.0. The routes require a valid license and the client settings feature; on an older or unlicensed server every operation of this resource fails. The `POST` route is an upsert whose strict body requires every field, so the provider always sends the complete object. There is no `DELETE` route: destroy sends `enabled = false` with every other value cleared. See the [1.27.2 Integration router](https://github.com/fosrl/pangolin/blob/1a4296fc2b3681a168f2f96a5774ada2c220951f/server/private/routers/integration.ts#L617-L634) and [handlers](https://github.com/fosrl/pangolin/tree/1a4296fc2b3681a168f2f96a5774ada2c220951f/server/private/routers/roleClientSettings).
 
 ## Corrected event destination list route
 
