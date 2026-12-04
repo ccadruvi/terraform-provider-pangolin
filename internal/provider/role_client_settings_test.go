@@ -172,6 +172,8 @@ func TestRoleClientSettingsValidate(t *testing.T) {
 		"bad dns":       {"primary_dns": "dns.example.com"},
 		"empty domains": {"match_domains": []any{}},
 		"empty domain":  {"match_domains": []any{""}},
+		"blank domain":  {"match_domains": []any{"  "}},
+		"padded domain": {"match_domains": []any{" corp.example.com"}},
 		"lock no exit":  {"exit_node_locked": true},
 	} {
 		if err := d.Validate(v); err == nil {

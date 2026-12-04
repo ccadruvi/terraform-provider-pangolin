@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"strings"
 
 	"github.com/chang196700/terraform-provider-pangolin/internal/client"
 )
@@ -84,6 +85,10 @@ func roleClientSettingsDefinition() Definition {
 			for _, domain := range domains {
 				if n := len([]rune(domain)); n == 0 || n > 255 {
 					return fmt.Errorf("match_domains entries must be 1 to 255 characters")
+				}
+				// The server trims entries, so padded values would not round-trip.
+				if strings.TrimSpace(domain) != domain {
+					return fmt.Errorf("match_domains entries must not have leading or trailing whitespace")
 				}
 			}
 		}
